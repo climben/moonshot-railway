@@ -221,9 +221,20 @@ def main(city_path, out_path):
         edges[(min(ia, ib), max(ia, ib))] = float(L)
 
     # ================= tendrils for the people =================
-    tri = Delaunay(P, qhull_options='QJ')
-    ee = np.array(sorted({(min(a, b), max(a, b)) for t in tri.simplices
-                          for a, b in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2]))}))
+    try:
+        tri = Delaunay(P, qhull_options='QJ')
+        ee = np.array(sorted({(min(a, b), max(a, b)) for t in tri.simplices
+                              for a, b in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2]))}))
+    except Exception:
+        # a city too small (or too odd) for a triangulation: use the
+        # nearest-neighbour mesh instead
+        k = min(6, max(1, len(P) - 1))
+        _, nbi = tree.query(P, k=min(k + 1, len(P)))
+        pairs = set()
+        for i in range(len(P)):
+            for j in np.atleast_1d(nbi[i])[1:]:
+                pairs.add((min(i, int(j)), max(i, int(j))))
+        ee = np.array(sorted(pairs)) if pairs else np.zeros((0, 2), int)
     LL = np.hypot(*(P[ee[:, 0]] - P[ee[:, 1]]).T)
     keep = LL <= MAXLEN
     ee, LL = ee[keep], LL[keep]
