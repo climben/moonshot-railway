@@ -131,6 +131,13 @@ warsaw: its real railway is unusually efficient for its coverage (421 km for
   fixed: a single-peak city produced a network with one node (self-loop), and a
   city with fewer than four cells made the Delaunay triangulation throw - the
   mesh now falls back to nearest neighbours.
+* **Version sensitivity**: the final machine runs numpy 2.2.6 / scipy 1.15.3 /
+  networkx 3.4.2 (this box has numpy 2.4.4 / scipy 1.18.1 / networkx 3.7), so the
+  Delaunay triangulation could come out slightly different there.  Measured: with
+  the Delaunay mesh replaced by a completely different nearest-neighbour mesh the
+  mean moves from 78.80 to 78.74 (berlin 52.5 -> 52.4, madrid 66.7, seoul 64.1 ->
+  64.0, vienna 78.2 -> 78.3, warsaw 132.6 -> 132.2) and every test still passes.
+  The recipe does not depend on the triangulation.
 * The pushed `entry.py` is byte-identical to the one that produced the score
   above (git blob `c8f47a35...` for v3, the only later change is the
   triangulation fallback, which leaves the practice score unchanged at 78.8).
