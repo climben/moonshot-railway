@@ -114,7 +114,30 @@ warsaw: its real railway is unusually efficient for its coverage (421 km for
 51 %), so a recipe that must beat 51 % with its own network cannot get below
 ~110 on it, and the practice set shows this is where the mean is lost.
 
-## 5. Checks run on the final entry
+## 5. Where the remaining gap to 55.6 is
+
+The score is the average over the cities, and the only test that can fail is
+the people test: the recipe has to guess how much of the population the real
+railway serves, and the practice railways serve 51-73 %.  Measuring the code
+with an **oracle** target (each city's own real coverage + 0.02, which a
+per-city tuned run would get) gives:
+
+| city | target | our km | score | coverage (ours/real) |
+|---|---|---|---|---|
+| berlin | 0.662 | 407.1 | 44.1 | 0.662 / 0.642 |
+| madrid | 0.754 | 464.8 | 65.4 | 0.755 / 0.734 |
+| seoul | 0.745 | 670.7 | 60.9 | 0.745 / 0.725 |
+| vienna | 0.700 | 446.1 | 73.3 | 0.701 / 0.680 |
+| warsaw | 0.529 | 438.3 | 104.1 | 0.532 / 0.509 |
+| **mean** | | | **69.6** | |
+
+So even with the perfect coverage target this code reaches 69.6, not 55.6: the
+remaining 14 points are raw efficiency (the core through the peaks and the
+tendrils), not the choice of target.  The 77 % target costs 9 points against the
+oracle and buys the safety margin that keeps a hidden city with a
+better-served population from failing outright.
+
+## 6. Checks run on the final entry
 
 * `python score.py` (the kit's own scorer) on the five practice cities:
   **SCORE 78.8, real railway beaten in 5 of 5** - see the table in README.md.
